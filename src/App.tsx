@@ -9,136 +9,126 @@ const W=460, H=900, FLOOR=760, PLAYER_X=110;
 const initial=():GameState=>({running:false,over:false,lives:9,weight:0,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:270,y:FLOOR},{x:350,w:210,y:680},{x:640,w:240,y:FLOOR}],treats:[{x:205,y:675,taken:false},{x:430,y:590,taken:false},{x:730,y:675,taken:false}],frame:0});
 
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
+  // Пропорции по референсу: маленький вытянутый кот с крупной головой,
+  // белой шерстью и чёрными пятнами; с ростом веса округляется всё тело.
   const fat=Math.max(0,Math.min(1,weight/100));
-  const size=0.82+fat*0.38;
+  const size=0.88+fat*0.28;
   const bob=air?0:Math.sin(Date.now()/105)*1.3;
-  const stride=air?0:Math.sin(Date.now()/75)*5;
+  const run=air?0:Math.sin(Date.now()/72)*4.5;
   ctx.save();
   ctx.translate(x,y+bob);
   ctx.scale(size,size);
-
-  // Хвост — плавный, поднятый, с округлым кончиком
   ctx.lineCap="round";
   ctx.lineJoin="round";
-  ctx.strokeStyle="#171717";
-  ctx.lineWidth=6;
+
+  // Хвост, видимый позади тела
+  ctx.strokeStyle="#171717";ctx.lineWidth=5.5;
   ctx.beginPath();
-  ctx.moveTo(-20,5);
-  ctx.bezierCurveTo(-39,2,-42,-18,-29,-23);
-  ctx.bezierCurveTo(-20,-27,-17,-17,-24,-15);
+  ctx.moveTo(-20,1);
+  ctx.bezierCurveTo(-36,-2,-39,-18,-29,-22);
+  ctx.bezierCurveTo(-20,-26,-17,-17,-24,-14);
   ctx.stroke();
 
-  // Тело: от стройного силуэта к округлому по мере набора веса
-  ctx.fillStyle="#fbfaf5";
-  ctx.strokeStyle="#171717";
-  ctx.lineWidth=2.8;
+  // Тело — сначала тонкое, затем заметно округляется
+  ctx.fillStyle="#faf9f4";ctx.strokeStyle="#171717";ctx.lineWidth=2.7;
   ctx.beginPath();
-  ctx.ellipse(-1,3,23+fat*17,14+fat*12,-0.05,0,Math.PI*2);
-  ctx.fill();
-  ctx.stroke();
+  ctx.ellipse(-2,2,25+fat*13,12+fat*12,-.06,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
 
-  // Чёрная спинка и характерное пятно на боку
+  // Чёрная спинка и два пятна на боку
   ctx.fillStyle="#171717";
   ctx.beginPath();
-  ctx.ellipse(-4,-7,18+fat*12,8,-0.08,Math.PI,Math.PI*2);
+  ctx.ellipse(-7,-7,17+fat*8,6,-.04,Math.PI,Math.PI*2);
   ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(-13,7,6+fat*2,5+fat*2,-0.2,0,Math.PI*2);
-  ctx.fill();
+  ctx.beginPath();ctx.ellipse(-18,3,5,5,-.2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(4,7,5,4,.2,0,Math.PI*2);ctx.fill();
 
-  // Задние лапки
-  ctx.strokeStyle="#171717";
-  ctx.lineWidth=4.2;
-  ctx.beginPath();
-  ctx.moveTo(-14,12);ctx.lineTo(-17+stride,22);
-  ctx.moveTo(-2,13);ctx.lineTo(-1-stride,22);
-  ctx.stroke();
-
-  // Голова и ушки, направленные вперёд
-  ctx.fillStyle="#fbfaf5";
-  ctx.beginPath();
-  ctx.arc(20,-15,15+fat*1.5,0,Math.PI*2);
-  ctx.fill();
-  ctx.stroke();
+  // Голова и характерные треугольные ушки
+  ctx.fillStyle="#faf9f4";
+  ctx.beginPath();ctx.arc(20,-15,14,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle="#171717";
   ctx.beginPath();
-  ctx.moveTo(8,-24);ctx.lineTo(7,-41);ctx.quadraticCurveTo(17,-37,21,-29);
-  ctx.lineTo(29,-41);ctx.quadraticCurveTo(35,-32,33,-23);
-  ctx.closePath();
-  ctx.fill();
-
-  // Тёмная маска на верхней части мордочки
+  ctx.moveTo(9,-23);ctx.lineTo(7,-39);ctx.quadraticCurveTo(17,-35,20,-27);
+  ctx.lineTo(29,-39);ctx.quadraticCurveTo(35,-30,32,-21);
+  ctx.closePath();ctx.fill();
+  // Чёрная шапочка на голове, как у кота с концепт-референса
   ctx.beginPath();
-  ctx.moveTo(10,-20);
-  ctx.quadraticCurveTo(16,-33,27,-28);
-  ctx.quadraticCurveTo(37,-25,36,-15);
-  ctx.quadraticCurveTo(25,-10,10,-20);
-  ctx.fill();
+  ctx.moveTo(8,-18);ctx.quadraticCurveTo(8,-31,19,-29);
+  ctx.quadraticCurveTo(28,-31,33,-22);ctx.lineTo(29,-15);
+  ctx.quadraticCurveTo(19,-20,12,-12);ctx.closePath();ctx.fill();
 
-  // Белая мордочка, глаза, нос и усы
-  ctx.fillStyle="#fbfaf5";
-  ctx.beginPath();
-  ctx.ellipse(27,-11,8,6,-0.1,0,Math.PI*2);
-  ctx.fill();
+  // Белая мордочка, глаз, нос и тонкие усы
+  ctx.fillStyle="#faf9f4";
+  ctx.beginPath();ctx.ellipse(26,-10,7,5,-.12,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#171717";
-  ctx.beginPath();
-  ctx.arc(17,-19,1.8,0,Math.PI*2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(33,-13);ctx.lineTo(36,-11);ctx.lineTo(33,-9);
-  ctx.strokeStyle="#171717";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(31,-10);ctx.lineTo(41,-12);
-  ctx.moveTo(31,-8);ctx.lineTo(41,-6);
-  ctx.stroke();
+  ctx.beginPath();ctx.arc(25,-18,1.8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(33,-11,1.6,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#171717";ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.moveTo(30,-8);ctx.lineTo(40,-11);ctx.moveTo(30,-6);ctx.lineTo(40,-5);ctx.stroke();
 
-  // Передние лапки
-  ctx.strokeStyle="#171717";
-  ctx.lineWidth=4.2;
+  // Четыре короткие лапки, двигаются при беге
+  ctx.strokeStyle="#171717";ctx.lineWidth=3.5;
   ctx.beginPath();
-  ctx.moveTo(13,10);ctx.lineTo(10-stride,22);
-  ctx.moveTo(27,8);ctx.lineTo(29+stride,22);
+  if(air){
+    ctx.moveTo(-16,9);ctx.lineTo(-23,17);
+    ctx.moveTo(-5,12);ctx.lineTo(-11,20);
+    ctx.moveTo(10,11);ctx.lineTo(17,17);
+    ctx.moveTo(22,9);ctx.lineTo(29,15);
+  } else {
+    ctx.moveTo(-16,9);ctx.lineTo(-20+run,19);
+    ctx.moveTo(-5,11);ctx.lineTo(-8-run,20);
+    ctx.moveTo(10,11);ctx.lineTo(12-run,20);
+    ctx.moveTo(22,9);ctx.lineTo(27+run,18);
+  }
   ctx.stroke();
-
-  // Маленькие светлые кончики лап
-  ctx.fillStyle="#fbfaf5";
-  ctx.beginPath();
-  ctx.ellipse(-17+stride,22,3.5,2,0,0,Math.PI*2);
-  ctx.ellipse( -1-stride,22,3.5,2,0,0,Math.PI*2);
-  ctx.ellipse(10-stride,22,3.5,2,0,0,Math.PI*2);
-  ctx.ellipse(29+stride,22,3.5,2,0,0,Math.PI*2);
-  ctx.fill();
   ctx.restore();
 }
 function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
-  ctx.fillStyle="#e9e6dc";ctx.fillRect(0,0,W,H);
-  // Дальний и средний планы: каждый дом отделён улицей/просветом
-  for(let layer=0;layer<3;layer++){
-    const step=layer===0?78:layer===1?94:112,base=layer===0?710:layer===1?770:820;
-    const shades=["#d9d6cc","#bdbab1","#96948d"],shade=shades[layer];
-    for(let i=-2;i<10;i++){
-      const raw=i*step-offset*(.10+layer*.12);
-      const x=((raw%(step*10))+step*10)%(step*10)-step;
-      const bh=90+((i*47+layer*31+1200)%(layer===0?125:165));
-      const w=step-(layer===0?15:19);
-      ctx.fillStyle="#e9e6dc";ctx.fillRect(x-4,base-bh-3,w+8,bh+8);
-      ctx.fillStyle=shade;ctx.fillRect(x,base-bh,w,bh);
-      ctx.fillStyle=layer===2?"#77756e":"#efede5";ctx.fillRect(x+5,base-bh,w-10,4);
-      // отдельные окна с отступами и вертикальными рядами
-      for(let wx=x+12;wx<x+w-9;wx+=21){
-        for(let wy=base-bh+17;wy<base-12;wy+=25){
-          ctx.fillStyle=layer===2?"#e6e2d8":"#f5f2e9";ctx.fillRect(wx,wy,9,13);
-          ctx.fillStyle=layer===2?"#77756e":"#cbc8bf";ctx.fillRect(wx+9,wy,1,13);
-        }
-      }
-      ctx.fillStyle=layer===2?"#77756e":"#aaa79e";ctx.fillRect(x,base-bh,w,2);
+  // Тёплая бумажная основа и дальний туманный горизонт
+  ctx.fillStyle="#eae8dc";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#f1efe6";ctx.fillRect(0,0,W,430);
+
+  // Дальний план: маленькие светлые дома, как в исходном концепте
+  const far=[{x:0,w:54,h:135},{x:58,w:42,h:190},{x:105,w:60,h:120},{x:172,w:43,h:225},{x:220,w:58,h:155},{x:284,w:44,h:205},{x:334,w:55,h:145},{x:394,w:66,h:235}];
+  for(let i=0;i<far.length;i++){
+    const b=far[i],x=((b.x-offset*.12+W+80)%(W+80))-40,y=770-b.h;
+    ctx.fillStyle="#d8d6cd";ctx.fillRect(x,y,b.w,b.h);
+    ctx.fillStyle="#eeece3";ctx.fillRect(x+5,y+5,b.w-10,3);
+    for(let wx=x+9;wx<x+b.w-7;wx+=18)for(let wy=y+18;wy<760;wy+=27){
+      ctx.fillStyle="#f5f3eb";ctx.fillRect(wx,wy,8,13);
     }
   }
-  // Далёкая высокая башня
-  ctx.fillStyle="#aaa79e";ctx.fillRect(340,300,46,405);ctx.fillRect(350,280,26,22);
-  ctx.fillStyle="#cbc8be";ctx.beginPath();ctx.arc(363,280,27,Math.PI,0);ctx.fill();
-  // Небо/улица под крышами остаётся светлой, не превращается в сплошную чёрную массу
-  ctx.fillStyle="#d0cdc3";ctx.fillRect(0,FLOOR,W,4);
+
+  // Средний план: разная высота домов, видимые промежутки и плоские крыши
+  const mid=[{x:-25,w:83,h:250},{x:70,w:70,h:330},{x:151,w:92,h:205},{x:254,w:72,h:285},{x:338,w:88,h:245},{x:438,w:70,h:340}];
+  for(let i=0;i<mid.length;i++){
+    const b=mid[i],x=((b.x-offset*.24+W+100)%(W+100))-50,y=820-b.h;
+    ctx.fillStyle="#c4c1b7";ctx.fillRect(x,y,b.w,b.h);
+    ctx.fillStyle="#f0eee6";ctx.fillRect(x+4,y+4,b.w-8,4);
+    ctx.fillStyle="#aaa79e";ctx.fillRect(x,y,b.w,2);
+    for(let wx=x+12;wx<x+b.w-8;wx+=22)for(let wy=y+23;wy<810;wy+=29){
+      ctx.fillStyle="#f6f3e9";ctx.fillRect(wx,wy,10,15);
+    }
+    // Отдельные крыши и парапеты
+    ctx.fillStyle="#b1aea5";ctx.fillRect(x-3,y-5,b.w+6,5);
+  }
+
+  // Дальний резервуар на крыше — характерная деталь референса
+  const tankX=330-((offset*.08)%560);
+  ctx.fillStyle="#aaa79e";
+  ctx.fillRect(tankX+12,455,5,35);ctx.fillRect(tankX+48,455,5,35);
+  ctx.fillRect(tankX+8,450,50,5);
+  ctx.fillRect(tankX+8,430,50,24);
+  ctx.beginPath();ctx.arc(tankX+33,430,25,Math.PI,0);ctx.fill();
+
+  // Вертикальная вывеска с японскими знаками на одном из домов
+  ctx.fillStyle="#f4f1e8";ctx.fillRect(tankX-72,555,25,112);
+  ctx.strokeStyle="#77746c";ctx.lineWidth=2;ctx.strokeRect(tankX-72,555,25,112);
+  ctx.fillStyle="#393936";ctx.textAlign="center";ctx.font='16px serif';
+  ctx.fillText("む",tankX-59,580);ctx.fillText("ち",tankX-59,605);ctx.fillText("ね",tankX-59,630);ctx.fillText("こ",tankX-59,654);
+
+  // Нижний дальний силуэт улицы
+  ctx.fillStyle="#d0cdc3";ctx.fillRect(0,818,W,H-818);
 }
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
