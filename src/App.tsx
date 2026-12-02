@@ -47,7 +47,7 @@ function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
   const [weight,setWeight]=useState(42),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false);
-  const jump=useCallback(()=>{const g=game.current;if(g.over){game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(8.8-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[]);
+  const jump=useCallback(()=>{const g=game.current;if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(42);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(8.8-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
