@@ -10,44 +10,70 @@ const initial=():GameState=>({running:false,over:false,weight:42,score:0,distanc
 
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,(weight-20)/80));
-  ctx.save();ctx.translate(x,y);
-  ctx.fillStyle="#f7f5ed";ctx.strokeStyle="#171717";ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,2,31+fat*9,19+fat*10,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.ellipse(-8,-7,12+fat*5,12+fat*3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#171717";ctx.beginPath();ctx.moveTo(-19,-14);ctx.lineTo(-18,-29);ctx.lineTo(-6,-20);ctx.lineTo(-5,-19);ctx.lineTo(4,-30);ctx.lineTo(8,-13);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(-16,-9);ctx.quadraticCurveTo(-7,-19,0,-12);ctx.quadraticCurveTo(7,-7,2,0);ctx.quadraticCurveTo(-8,7,-17,0);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#f7f5ed";ctx.beginPath();ctx.ellipse(8,5,15+fat*5,11+fat*6,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#171717";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(23,7);ctx.quadraticCurveTo(39,4,35,-9);ctx.quadraticCurveTo(32,-17,26,-11);ctx.stroke();
-  ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(-8,-7,1.8,0,Math.PI*2);ctx.fill();
-  ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(0,-1);ctx.lineTo(-3,1);ctx.stroke();
-  ctx.lineWidth=3;ctx.beginPath();if(air){ctx.moveTo(-16,15);ctx.lineTo(-24,24);ctx.moveTo(8,16);ctx.lineTo(16,24);}else{ctx.moveTo(-15,17);ctx.lineTo(-20,22);ctx.moveTo(12,17);ctx.lineTo(18,22);}ctx.stroke();
-  ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-28,1);ctx.lineTo(-36,2);ctx.moveTo(-28,5);ctx.lineTo(-36,8);ctx.stroke();
+  const bob=air?0:Math.sin(Date.now()/105)*1.5;
+  ctx.save();ctx.translate(x,y+bob);
+  // Хвост с мягким изгибом
+  ctx.strokeStyle="#171717";ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(24,7);ctx.bezierCurveTo(43,15,48,-7,37,-17);ctx.bezierCurveTo(32,-22,27,-17,31,-12);ctx.stroke();
+  // Тело
+  ctx.fillStyle="#fbfaf5";ctx.strokeStyle="#171717";ctx.lineWidth=3.2;
+  ctx.beginPath();ctx.ellipse(0,5,30+fat*8,22+fat*7,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Чёрная спинка и пятно
+  ctx.fillStyle="#171717";ctx.beginPath();ctx.ellipse(-5,-9,21+fat*3,11,-.18,Math.PI,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-17,10,8,7,-.4,0,Math.PI*2);ctx.fill();
+  // Голова и ушки
+  ctx.fillStyle="#fbfaf5";ctx.beginPath();ctx.arc(-17,-18,18,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#171717";ctx.beginPath();
+  ctx.moveTo(-31,-25);ctx.lineTo(-34,-43);ctx.quadraticCurveTo(-24,-39,-18,-32);
+  ctx.lineTo(-8,-43);ctx.quadraticCurveTo(-5,-31,-7,-24);ctx.closePath();ctx.fill();
+  // Маска на мордочке
+  ctx.beginPath();ctx.moveTo(-32,-22);ctx.quadraticCurveTo(-24,-36,-13,-29);ctx.quadraticCurveTo(-5,-24,-8,-12);ctx.quadraticCurveTo(-20,-8,-32,-22);ctx.fill();
+  // Светлая щёчка и мордочка
+  ctx.fillStyle="#fbfaf5";ctx.beginPath();ctx.ellipse(-13,-12,9,7,-.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(-13,-20,2,0,Math.PI*2);ctx.fill();ctx.arc(-27,-20,2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-21,-14);ctx.lineTo(-19,-12);ctx.lineTo(-17,-14);ctx.strokeStyle="#171717";ctx.lineWidth=1.6;ctx.stroke();
+  // Лапки в движении
+  ctx.strokeStyle="#171717";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();
+  if(air){ctx.moveTo(-15,20);ctx.lineTo(-23,29);ctx.moveTo(10,21);ctx.lineTo(19,27);}
+  else{ctx.moveTo(-15,22);ctx.lineTo(-21,28);ctx.moveTo(12,22);ctx.lineTo(19,27);}
+  ctx.stroke();
   ctx.restore();
 }
-
 function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
-  ctx.fillStyle='#e7e4da'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#e9e6dc";ctx.fillRect(0,0,W,H);
+  // Дальний и средний планы: каждый дом отделён улицей/просветом
   for(let layer=0;layer<3;layer++){
-    const step=layer===0?58:82, base=layer===0?700:790, shade=['#d7d4cb','#c2bfb6','#a6a49d'][layer];
-    for(let i=-2;i<12;i++){
-      const x=((i*step-(offset*(.12+layer*.13))%(step*16))+step*16)%(step*16)-step;
-      const bh=70+((i*37+layer*19+900)%130);
-      ctx.fillStyle=shade; ctx.fillRect(x,base-bh,step-9,bh);
-      ctx.fillStyle='#f3f0e7';
-      for(let wx=x+12;wx<x+step-17;wx+=18) for(let wy=base-bh+15;wy<base-12;wy+=22) ctx.fillRect(wx,wy,8,12);
+    const step=layer===0?78:layer===1?94:112,base=layer===0?710:layer===1?770:820;
+    const shades=["#d9d6cc","#bdbab1","#96948d"],shade=shades[layer];
+    for(let i=-2;i<10;i++){
+      const raw=i*step-offset*(.10+layer*.12);
+      const x=((raw%(step*10))+step*10)%(step*10)-step;
+      const bh=90+((i*47+layer*31+1200)%(layer===0?125:165));
+      const w=step-(layer===0?15:19);
+      ctx.fillStyle="#e9e6dc";ctx.fillRect(x-4,base-bh-3,w+8,bh+8);
+      ctx.fillStyle=shade;ctx.fillRect(x,base-bh,w,bh);
+      ctx.fillStyle=layer===2?"#77756e":"#efede5";ctx.fillRect(x+5,base-bh,w-10,4);
+      // отдельные окна с отступами и вертикальными рядами
+      for(let wx=x+12;wx<x+w-9;wx+=21){
+        for(let wy=base-bh+17;wy<base-12;wy+=25){
+          ctx.fillStyle=layer===2?"#e6e2d8":"#f5f2e9";ctx.fillRect(wx,wy,9,13);
+          ctx.fillStyle=layer===2?"#77756e":"#cbc8bf";ctx.fillRect(wx+9,wy,1,13);
+        }
+      }
+      ctx.fillStyle=layer===2?"#77756e":"#aaa79e";ctx.fillRect(x,base-bh,w,2);
     }
   }
-  ctx.fillStyle='#8c8a83'; ctx.fillRect(340,280,46,420); ctx.fillRect(350,260,26,22);
-  ctx.fillStyle='#c9c6bc'; ctx.beginPath();ctx.arc(363,260,27,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#1b1b1b';ctx.fillRect(0,FLOOR, W,H-FLOOR);
-  ctx.fillStyle='#c7c3b9';ctx.fillRect(0,FLOOR, W,5);
+  // Далёкая высокая башня
+  ctx.fillStyle="#aaa79e";ctx.fillRect(340,300,46,405);ctx.fillRect(350,280,26,22);
+  ctx.fillStyle="#cbc8be";ctx.beginPath();ctx.arc(363,280,27,Math.PI,0);ctx.fill();
+  // Небо/улица под крышами остаётся светлой, не превращается в сплошную чёрную массу
+  ctx.fillStyle="#d0cdc3";ctx.fillRect(0,FLOOR,W,4);
 }
-
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
-  const [weight,setWeight]=useState(42),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false);
-  const jump=useCallback(()=>{const g=game.current;if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(42);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(8.8-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[]);
+  const [weight,setWeight]=useState(42),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);
+  const jump=useCallback(()=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(42);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(8.8-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
@@ -70,22 +96,22 @@ function App(){
         if(g.catY>H+30){g.over=true;g.running=false;setOver(true);}
       }
       ctx.clearRect(0,0,W,H);drawCity(ctx,g.distance);
-      g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#343431';for(let x=p.x+18;x<p.x+p.w-12;x+=42)ctx.fillRect(x,p.y+22,25,30);});
+      g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#292927';ctx.fillRect(p.x+5,p.y+9,p.w-10,3);for(let x=p.x+18;x<p.x+p.w-12;x+=42){ctx.fillStyle='#3d3d38';ctx.fillRect(x,p.y+22,25,34);ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.strokeRect(x,p.y+22,25,34);}ctx.fillStyle='#55534c';ctx.fillRect(p.x,p.y,3,H-p.y);ctx.fillRect(p.x+p.w-3,p.y,3,H-p.y);});
       g.treats.forEach(t=>{ctx.fillStyle='#77746c';ctx.beginPath();ctx.ellipse(t.x,t.y,11,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();});
       drawCat(ctx,PLAYER_X,g.catY,g.weight,!g.grounded);
-      if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 17px "Roboto Mono"';ctx.fillText(g.frame>0?'ПАУЗА — НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ':'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',W/2,H/2-2);ctx.font='14px "Roboto Mono"';ctx.fillText('КАСАНИЕ ЭКРАНА — ПРЫЖОК',W/2,H/2+28);}
+      if(!g.running&&!g.over&&!menu){ctx.fillStyle='rgba(245,242,233,.62)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 17px "Roboto Mono"';ctx.fillText('ПАУЗА',W/2,H/2-2);ctx.font='14px "Roboto Mono"';ctx.fillText('НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ',W/2,H/2+28);}
       if(g.over){ctx.fillStyle='rgba(245,242,233,.86)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.font='500 30px "PT Sans"';ctx.fillText('УПС! КОТ УПАЛ',W/2,H/2-8);ctx.font='14px "Roboto Mono"';ctx.fillText('НАЖМИТЕ, ЧТОБЫ ИГРАТЬ СНОВА',W/2,H/2+28);}
       raf=requestAnimationFrame(loop);
     };
     raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
   },[]);
-  const toggle=()=>{const g=game.current;if(g.over){jump();return;}if(g.running){g.running=false;setPaused(true);}else{g.running=true;setPaused(false);}};
-  const reset=()=>{game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(true);};
+  const toggle=()=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){jump();return;}if(g.running){g.running=false;setPaused(true);}else{g.running=true;setPaused(false);}};
+  const reset=()=>{game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(true);setMenu(true);};
   return <main className="page">
     <header className="top"><div><div className="brand-jp">МУЧИ-НЭКО</div><div className="eyebrow brand-sub">КОТ И ПРИКЛЮЧЕНИЕ НА КРЫШАХ</div><p className="jp-line">Хочется есть. Но тогда не допрыгнешь.</p><span className="rule"/></div><div className="concept"><div className="eyebrow">ПРАВИЛА</div><p>• Чем больше ешь — тем тяжелее.</p><p>• Беги, прыгай и не падай.</p><p>• Найди баланс и продержись дольше.</p></div></header>
     <section className="device"><div className="screen-top"><div><span className="eyebrow">ВЕС КОТА</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><button aria-label={paused?'Продолжить игру':'Поставить игру на паузу'} title={paused?'Продолжить':'Пауза'} onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
-      <canvas ref={canvas} width={W} height={H} onPointerDown={()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
-      <div className="screen-bottom"><span>МУЧИ-НЭКО</span><span>КОТ НА КРЫШАХ · 001</span></div>
+      <canvas ref={canvas} width={W} height={H} onPointerDown={()=>{if(menu)return;const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
+      <div className="screen-bottom"><span>МУЧИ-НЭКО</span><span>КОТ НА КРЫШАХ · 001</span></div>{menu&&<div className="start-menu"><div className="menu-mark">むちねこ</div><div className="menu-cat">●</div><h1>МУЧИ-НЭКО</h1><p>МАЛЕНЬКИЙ КОТ. БОЛЬШОЙ ГОРОД.</p><button onClick={()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}}>ИГРАТЬ <span>→</span></button><small>ПРЫГАЙ ПО КРЫШАМ · СОБИРАЙ УГОЩЕНИЯ</small></div>}
     </section>
     <section className="systems">
       <div className="system-block"><div className="eyebrow">ДЕЙСТВИЯ</div><div className="system-icons"><div><span className="mini-cat run"><Cat/></span><small>БЕГ</small></div><div><span className="mini-cat jump"><Cat/></span><small>ПРЫЖОК</small></div><div><span className="mini-cat fall"><Cat/></span><small>ПАДЕНИЕ</small></div></div></div>
