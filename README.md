@@ -1,18 +1,26 @@
-# むちねこ — Muchi Neko
+# Мучи-нэко — игра про кота на крышах
 
-A small rooftop runner inspired by the supplied Japanese minimalist concept reference.
+Небольшой игровой платформер, созданный по присланному японскому концепт-референсу.
 
-## Gameplay
-- Tap / click / Space / Arrow Up to start and jump.
-- Collect kibble to gain weight and score.
-- Heavier cats jump lower, changing the risk/reward balance.
-- Falling ends the run; reset to try again.
+## Как играть
+- Нажми на игровое поле или клавишу Пробел / стрелку вверх, чтобы начать.
+- Нажимай ещё раз, чтобы кот прыгал через пропасти между крышами.
+- Собирай корм: за каждую порцию начисляются очки, а вес кота увеличивается.
+- Чем тяжелее кот, тем ниже он прыгает. Следи за весом и выбирай момент для прыжка.
+- Если кот упадёт, нажми на экран, чтобы начать заново.
+- Кнопка в правой части игрового экрана ставит игру на паузу и возобновляет её.
 
-## Development
-`npm install`
-`npm run dev`
+Управление работает касанием на телефоне и клавишами Пробел / ↑ на компьютере.
 
-## Build
-`npm run build`
+## Запуск проекта
+```bash
+npm install
+npm run dev
+```
 
-Built with React, TypeScript, Vite and Canvas 2D.
+## Сборка
+```bash
+npm run build
+```
+
+Технологии: React, TypeScript, Vite и Canvas 2D.
