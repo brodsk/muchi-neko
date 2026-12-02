@@ -11,7 +11,7 @@ const initial=():GameState=>({running:false,over:false,weight:0,score:0,distance
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,weight/100));
   const bob=air?0:Math.sin(Date.now()/105)*1.5;
-  ctx.save();ctx.translate(x,y+bob);
+  ctx.save();ctx.translate(x,y+bob);ctx.scale(-1,1);
   // Хвост с мягким изгибом
   ctx.strokeStyle="#171717";ctx.lineWidth=7;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(24,7);ctx.bezierCurveTo(43,15,48,-7,37,-17);ctx.bezierCurveTo(32,-22,27,-17,31,-12);ctx.stroke();
@@ -72,8 +72,8 @@ function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
-  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);
-  const jump=useCallback(()=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(0);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(9.2-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
+  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);\n  const lastTap=useRef(0);
+  const jump=useCallback((big=false)=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(0);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(9.2-(g.weight/100)*2.1)*(big?1.55:1);g.grounded=false;}else if(g.running&&big&&!g.grounded){g.vy=Math.min(g.vy,-12.8);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
@@ -89,7 +89,7 @@ function App(){
         const lastP=g.platforms[g.platforms.length-1];
         if(lastP.x+lastP.w<W+80){const gap=65+Math.random()*65;const y=650+Math.random()*100;g.platforms.push({x:lastP.x+lastP.w+gap,w:150+Math.random()*130,y});if(Math.random()>.25)g.treats.push({x:lastP.x+lastP.w+gap+65,y:y-70-Math.random()*35,taken:false});}
         g.platforms=g.platforms.filter(p=>p.x+p.w>-50);
-        g.treats.forEach(t=>{t.x-=speed;if(!t.taken&&Math.abs(t.x-PLAYER_X)<36&&Math.abs(t.y-(g.catY-25))<55){t.taken=true;g.weight=Math.min(100,g.weight+8);g.score+=10;setWeight(g.weight);setScore(g.score);}});
+        g.treats.forEach(t=>{t.x-=speed;if(!t.taken&&Math.abs(t.x-PLAYER_X)<36&&Math.abs(t.y-(g.catY-25))<55){t.taken=true;g.weight=Math.min(100,g.weight+2);g.score+=10;setWeight(g.weight);setScore(g.score);}});
         g.treats=g.treats.filter(t=>t.x>-40&&!t.taken);
         g.vy+=.38*dt;g.catY+=g.vy*dt;g.grounded=false;
         for(const p of g.platforms){if(PLAYER_X+24>p.x&&PLAYER_X-24<p.x+p.w&&g.catY+22>=p.y&&g.catY+22<=p.y+18&&g.vy>=0){g.catY=p.y-22;g.vy=0;g.grounded=true;}}
@@ -106,11 +106,11 @@ function App(){
     raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
   },[]);
   const toggle=()=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){jump();return;}if(g.running){g.running=false;setPaused(true);}else{g.running=true;setPaused(false);}};
-  const reset=()=>{game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(true);setMenu(true);};
+  const reset=()=>{game.current=initial();setWeight(0);setScore(0);setOver(false);setPaused(true);setMenu(true);};
   return <main className="page">
     <header className="top"><div><div className="brand-jp">МУЧИ-НЭКО</div><div className="eyebrow brand-sub">КОТ И ПРИКЛЮЧЕНИЕ НА КРЫШАХ</div><p className="jp-line">Хочется есть. Но тогда не допрыгнешь.</p><span className="rule"/></div><div className="concept"><div className="eyebrow">ПРАВИЛА</div><p>• Чем больше ешь — тем тяжелее.</p><p>• Беги, прыгай и не падай.</p><p>• Найди баланс и продержись дольше.</p></div></header>
     <section className="device"><div className="screen-top"><div><span className="eyebrow">ВЕС КОТА</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><button aria-label={paused?'Продолжить игру':'Поставить игру на паузу'} title={paused?'Продолжить':'Пауза'} onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
-      <canvas ref={canvas} width={W} height={H} onPointerDown={()=>{if(menu)return;const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
+      <canvas ref={canvas} width={W} height={H} onPointerDown={()=>{if(menu)return;const now=performance.now();const big=now-lastTap.current<320;lastTap.current=now;const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump(big);}} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
       <div className="screen-bottom"><span>МУЧИ-НЭКО</span><span>КОТ НА КРЫШАХ · 001</span></div>{menu&&<div className="start-menu"><div className="menu-mark">むちねこ</div><div className="menu-cat">●</div><h1>МУЧИ-НЭКО</h1><p>МАЛЕНЬКИЙ КОТ. БОЛЬШОЙ ГОРОД.</p><button onClick={()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}}>ИГРАТЬ <span>→</span></button><small>ПРЫГАЙ ПО КРЫШАМ · СОБИРАЙ УГОЩЕНИЯ</small></div>}
     </section>
     <section className="systems">
