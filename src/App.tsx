@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Cat, Cookie, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, RotateCcw, Cat, Cookie, Volume2, VolumeX } from 'lucide-react';
 
 type Platform = { x:number; w:number; y:number };
 type Treat = { x:number; y:number; taken:boolean };
@@ -8,19 +8,21 @@ type GameState = { running:boolean; over:boolean; weight:number; score:number; d
 const W=1100, H=460, FLOOR=370;
 const initial=():GameState=>({running:false,over:false,weight:42,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:430,y:FLOOR},{x:500,w:310,y:325},{x:880,w:380,y:FLOOR}],treats:[{x:320,y:285,taken:false},{x:650,y:250,taken:false},{x:1010,y:300,taken:false}],frame:0});
 
-function CatSprite({x,y,weight,air=false,scale=1}:{x:number;y:number;weight:number;air?:boolean;scale?:number}) {
+function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,(weight-20)/80));
-  return <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <ellipse cx="0" cy="2" rx={31+fat*9} ry={19+fat*10} fill="#f7f5ed" stroke="#171717" strokeWidth="3"/>
-    <ellipse cx="-8" cy="-7" rx={12+fat*5} ry={12+fat*3} fill="#f7f5ed" stroke="#171717" strokeWidth="3"/>
-    <path d="M-19 -14 L-18 -29 L-6 -20 M-5 -19 L4 -30 L8 -13" fill="#171717" stroke="#171717" strokeWidth="2" strokeLinejoin="round"/>
-    <path d="M-16 -9 Q-7 -19 0 -12 Q7 -7 2 0 Q-8 7 -17 0Z" fill="#222"/>
-    <ellipse cx="8" cy="5" rx={15+fat*5} ry={11+fat*6} fill="#f7f5ed"/>
-    <path d="M23 7 Q39 4 35 -9 Q32 -17 26 -11" fill="none" stroke="#171717" strokeWidth="5" strokeLinecap="round"/>
-    <circle cx="-8" cy="-7" r="1.8" fill="#171717"/><path d="M-3 -3 l3 2 -3 2" fill="none" stroke="#171717" strokeWidth="1.5"/>
-    <path d={air?"M-16 15 l-8 9 M8 16 l8 8":"M-15 17 l-5 5 M12 17 l6 5"} stroke="#171717" strokeWidth="3" strokeLinecap="round"/>
-    <path d="M-28 1 l-8 1 M-28 5 l-8 3" stroke="#171717" strokeWidth="1.4"/>
-  </g>;
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="#f7f5ed";ctx.strokeStyle="#171717";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,2,31+fat*9,19+fat*10,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-8,-7,12+fat*5,12+fat*3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#171717";ctx.beginPath();ctx.moveTo(-19,-14);ctx.lineTo(-18,-29);ctx.lineTo(-6,-20);ctx.lineTo(-5,-19);ctx.lineTo(4,-30);ctx.lineTo(8,-13);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-16,-9);ctx.quadraticCurveTo(-7,-19,0,-12);ctx.quadraticCurveTo(7,-7,2,0);ctx.quadraticCurveTo(-8,7,-17,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#f7f5ed";ctx.beginPath();ctx.ellipse(8,5,15+fat*5,11+fat*6,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#171717";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(23,7);ctx.quadraticCurveTo(39,4,35,-9);ctx.quadraticCurveTo(32,-17,26,-11);ctx.stroke();
+  ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(-8,-7,1.8,0,Math.PI*2);ctx.fill();
+  ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(0,-1);ctx.lineTo(-3,1);ctx.stroke();
+  ctx.lineWidth=3;ctx.beginPath();if(air){ctx.moveTo(-16,15);ctx.lineTo(-24,24);ctx.moveTo(8,16);ctx.lineTo(16,24);}else{ctx.moveTo(-15,17);ctx.lineTo(-20,22);ctx.moveTo(12,17);ctx.lineTo(18,22);}ctx.stroke();
+  ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-28,1);ctx.lineTo(-36,2);ctx.moveTo(-28,5);ctx.lineTo(-36,8);ctx.stroke();
+  ctx.restore();
 }
 
 function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
@@ -70,7 +72,7 @@ function App(){
       ctx.clearRect(0,0,W,H);drawCity(ctx,g.distance);
       g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#343431';for(let x=p.x+18;x<p.x+p.w-12;x+=42)ctx.fillRect(x,p.y+22,25,30);});
       g.treats.forEach(t=>{ctx.fillStyle='#77746c';ctx.beginPath();ctx.ellipse(t.x,t.y,11,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();});
-      CatSprite({x:190,y:g.catY,weight:g.weight,air:!g.grounded});
+      drawCat(ctx,190,g.catY,g.weight,!g.grounded);
       if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 18px "DM Mono"';ctx.fillText('TAP TO START / SPACE TO JUMP',W/2,H/2+7);}
       if(g.over){ctx.fillStyle='rgba(245,242,233,.86)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.font='500 28px "Zen Kaku Gothic New"';ctx.fillText('おつかれさま。',W/2,H/2-8);ctx.font='14px "DM Mono"';ctx.fillText('TAP TO TRY AGAIN',W/2,H/2+28);}
       raf=requestAnimationFrame(loop);
