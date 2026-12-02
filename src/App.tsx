@@ -10,33 +10,104 @@ const initial=():GameState=>({running:false,over:false,weight:0,score:0,distance
 
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,weight/100));
-  const bob=air?0:Math.sin(Date.now()/105)*1.5;
-  ctx.save();ctx.translate(x,y+bob);ctx.scale(-1,1);
-  // Хвост с мягким изгибом
-  ctx.strokeStyle="#171717";ctx.lineWidth=7;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(24,7);ctx.bezierCurveTo(43,15,48,-7,37,-17);ctx.bezierCurveTo(32,-22,27,-17,31,-12);ctx.stroke();
-  // Тело
-  ctx.fillStyle="#fbfaf5";ctx.strokeStyle="#171717";ctx.lineWidth=3.2;
-  ctx.beginPath();ctx.ellipse(0,5,30+fat*8,22+fat*7,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
-  // Чёрная спинка и пятно
-  ctx.fillStyle="#171717";ctx.beginPath();ctx.ellipse(-5,-9,21+fat*3,11,-.18,Math.PI,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(-17,10,8,7,-.4,0,Math.PI*2);ctx.fill();
-  // Голова и ушки
-  ctx.fillStyle="#fbfaf5";ctx.beginPath();ctx.arc(-17,-18,18,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#171717";ctx.beginPath();
-  ctx.moveTo(-31,-25);ctx.lineTo(-34,-43);ctx.quadraticCurveTo(-24,-39,-18,-32);
-  ctx.lineTo(-8,-43);ctx.quadraticCurveTo(-5,-31,-7,-24);ctx.closePath();ctx.fill();
-  // Маска на мордочке
-  ctx.beginPath();ctx.moveTo(-32,-22);ctx.quadraticCurveTo(-24,-36,-13,-29);ctx.quadraticCurveTo(-5,-24,-8,-12);ctx.quadraticCurveTo(-20,-8,-32,-22);ctx.fill();
-  // Светлая щёчка и мордочка
-  ctx.fillStyle="#fbfaf5";ctx.beginPath();ctx.ellipse(-13,-12,9,7,-.2,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(-13,-20,2,0,Math.PI*2);ctx.fill();ctx.arc(-27,-20,2,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-21,-14);ctx.lineTo(-19,-12);ctx.lineTo(-17,-14);ctx.strokeStyle="#171717";ctx.lineWidth=1.6;ctx.stroke();
-  // Лапки в движении
-  ctx.strokeStyle="#171717";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();
-  if(air){ctx.moveTo(-15,20);ctx.lineTo(-23,29);ctx.moveTo(10,21);ctx.lineTo(19,27);}
-  else{ctx.moveTo(-15,22);ctx.lineTo(-21,28);ctx.moveTo(12,22);ctx.lineTo(19,27);}
+  const size=0.82+fat*0.38;
+  const bob=air?0:Math.sin(Date.now()/105)*1.3;
+  const stride=air?0:Math.sin(Date.now()/75)*5;
+  ctx.save();
+  ctx.translate(x,y+bob);
+  ctx.scale(size,size);
+
+  // Хвост — плавный, поднятый, с округлым кончиком
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.strokeStyle="#171717";
+  ctx.lineWidth=6;
+  ctx.beginPath();
+  ctx.moveTo(-20,5);
+  ctx.bezierCurveTo(-39,2,-42,-18,-29,-23);
+  ctx.bezierCurveTo(-20,-27,-17,-17,-24,-15);
   ctx.stroke();
+
+  // Тело: от стройного силуэта к округлому по мере набора веса
+  ctx.fillStyle="#fbfaf5";
+  ctx.strokeStyle="#171717";
+  ctx.lineWidth=2.8;
+  ctx.beginPath();
+  ctx.ellipse(-1,3,23+fat*17,14+fat*12,-0.05,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Чёрная спинка и характерное пятно на боку
+  ctx.fillStyle="#171717";
+  ctx.beginPath();
+  ctx.ellipse(-4,-7,18+fat*12,8,-0.08,Math.PI,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(-13,7,6+fat*2,5+fat*2,-0.2,0,Math.PI*2);
+  ctx.fill();
+
+  // Задние лапки
+  ctx.strokeStyle="#171717";
+  ctx.lineWidth=4.2;
+  ctx.beginPath();
+  ctx.moveTo(-14,12);ctx.lineTo(-17+stride,22);
+  ctx.moveTo(-2,13);ctx.lineTo(-1-stride,22);
+  ctx.stroke();
+
+  // Голова и ушки, направленные вперёд
+  ctx.fillStyle="#fbfaf5";
+  ctx.beginPath();
+  ctx.arc(20,-15,15+fat*1.5,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle="#171717";
+  ctx.beginPath();
+  ctx.moveTo(8,-24);ctx.lineTo(7,-41);ctx.quadraticCurveTo(17,-37,21,-29);
+  ctx.lineTo(29,-41);ctx.quadraticCurveTo(35,-32,33,-23);
+  ctx.closePath();
+  ctx.fill();
+
+  // Тёмная маска на верхней части мордочки
+  ctx.beginPath();
+  ctx.moveTo(10,-20);
+  ctx.quadraticCurveTo(16,-33,27,-28);
+  ctx.quadraticCurveTo(37,-25,36,-15);
+  ctx.quadraticCurveTo(25,-10,10,-20);
+  ctx.fill();
+
+  // Белая мордочка, глаза, нос и усы
+  ctx.fillStyle="#fbfaf5";
+  ctx.beginPath();
+  ctx.ellipse(27,-11,8,6,-0.1,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#171717";
+  ctx.beginPath();
+  ctx.arc(17,-19,1.8,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(33,-13);ctx.lineTo(36,-11);ctx.lineTo(33,-9);
+  ctx.strokeStyle="#171717";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(31,-10);ctx.lineTo(41,-12);
+  ctx.moveTo(31,-8);ctx.lineTo(41,-6);
+  ctx.stroke();
+
+  // Передние лапки
+  ctx.strokeStyle="#171717";
+  ctx.lineWidth=4.2;
+  ctx.beginPath();
+  ctx.moveTo(13,10);ctx.lineTo(10-stride,22);
+  ctx.moveTo(27,8);ctx.lineTo(29+stride,22);
+  ctx.stroke();
+
+  // Маленькие светлые кончики лап
+  ctx.fillStyle="#fbfaf5";
+  ctx.beginPath();
+  ctx.ellipse(-17+stride,22,3.5,2,0,0,Math.PI*2);
+  ctx.ellipse( -1-stride,22,3.5,2,0,0,Math.PI*2);
+  ctx.ellipse(10-stride,22,3.5,2,0,0,Math.PI*2);
+  ctx.ellipse(29+stride,22,3.5,2,0,0,Math.PI*2);
+  ctx.fill();
   ctx.restore();
 }
 function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
