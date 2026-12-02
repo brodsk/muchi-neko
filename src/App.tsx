@@ -5,8 +5,8 @@ type Platform = { x:number; w:number; y:number };
 type Treat = { x:number; y:number; taken:boolean };
 type GameState = { running:boolean; over:boolean; weight:number; score:number; distance:number; catY:number; vy:number; grounded:boolean; platforms:Platform[]; treats:Treat[]; frame:number };
 
-const W=1100, H=460, FLOOR=370;
-const initial=():GameState=>({running:false,over:false,weight:42,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:430,y:FLOOR},{x:500,w:310,y:325},{x:880,w:380,y:FLOOR}],treats:[{x:320,y:285,taken:false},{x:650,y:250,taken:false},{x:1010,y:300,taken:false}],frame:0});
+const W=460, H=900, FLOOR=760, PLAYER_X=110;
+const initial=():GameState=>({running:false,over:false,weight:42,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:270,y:FLOOR},{x:350,w:210,y:680},{x:640,w:240,y:FLOOR}],treats:[{x:205,y:675,taken:false},{x:430,y:590,taken:false},{x:730,y:675,taken:false}],frame:0});
 
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,(weight-20)/80));
@@ -28,8 +28,8 @@ function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,ai
 function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
   ctx.fillStyle='#e7e4da'; ctx.fillRect(0,0,W,H);
   for(let layer=0;layer<3;layer++){
-    const step=layer===0?94:132, base=layer===0?350:390, shade=['#d7d4cb','#c2bfb6','#a6a49d'][layer];
-    for(let i=-2;i<16;i++){
+    const step=layer===0?58:82, base=layer===0?700:790, shade=['#d7d4cb','#c2bfb6','#a6a49d'][layer];
+    for(let i=-2;i<12;i++){
       const x=((i*step-(offset*(.12+layer*.13))%(step*16))+step*16)%(step*16)-step;
       const bh=70+((i*37+layer*19+900)%130);
       ctx.fillStyle=shade; ctx.fillRect(x,base-bh,step-9,bh);
@@ -37,8 +37,8 @@ function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
       for(let wx=x+12;wx<x+step-17;wx+=18) for(let wy=base-bh+15;wy<base-12;wy+=22) ctx.fillRect(wx,wy,8,12);
     }
   }
-  ctx.fillStyle='#8c8a83'; ctx.fillRect(760,130,46,220); ctx.fillRect(770,110,26,22);
-  ctx.fillStyle='#c9c6bc'; ctx.beginPath();ctx.arc(783,110,27,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#8c8a83'; ctx.fillRect(340,280,46,420); ctx.fillRect(350,260,26,22);
+  ctx.fillStyle='#c9c6bc'; ctx.beginPath();ctx.arc(363,260,27,Math.PI,0);ctx.fill();
   ctx.fillStyle='#1b1b1b';ctx.fillRect(0,FLOOR, W,H-FLOOR);
   ctx.fillStyle='#c7c3b9';ctx.fillRect(0,FLOOR, W,5);
 }
@@ -61,19 +61,19 @@ function App(){
         g.frame+=dt;g.distance+=3.2*dt*(1+(g.weight/150));const speed=3.2*dt*(1+g.weight/150);
         g.platforms.forEach(p=>p.x-=speed);
         const lastP=g.platforms[g.platforms.length-1];
-        if(lastP.x+lastP.w<W+80){const gap=65+Math.random()*65;const y=300+Math.random()*75;g.platforms.push({x:lastP.x+lastP.w+gap,w:220+Math.random()*180,y});if(Math.random()>.25)g.treats.push({x:lastP.x+lastP.w+gap+90,y:y-75-Math.random()*30,taken:false});}
+        if(lastP.x+lastP.w<W+80){const gap=65+Math.random()*65;const y=650+Math.random()*100;g.platforms.push({x:lastP.x+lastP.w+gap,w:150+Math.random()*130,y});if(Math.random()>.25)g.treats.push({x:lastP.x+lastP.w+gap+65,y:y-70-Math.random()*35,taken:false});}
         g.platforms=g.platforms.filter(p=>p.x+p.w>-50);
-        g.treats.forEach(t=>{t.x-=speed;if(!t.taken&&Math.abs(t.x-190)<36&&Math.abs(t.y-(g.catY-25))<55){t.taken=true;g.weight=Math.min(100,g.weight+8);g.score+=10;setWeight(g.weight);setScore(g.score);}});
+        g.treats.forEach(t=>{t.x-=speed;if(!t.taken&&Math.abs(t.x-PLAYER_X)<36&&Math.abs(t.y-(g.catY-25))<55){t.taken=true;g.weight=Math.min(100,g.weight+8);g.score+=10;setWeight(g.weight);setScore(g.score);}});
         g.treats=g.treats.filter(t=>t.x>-40&&!t.taken);
         g.vy+=.38*dt;g.catY+=g.vy*dt;g.grounded=false;
-        for(const p of g.platforms){if(190+24>p.x&&190-24<p.x+p.w&&g.catY+22>=p.y&&g.catY+22<=p.y+18&&g.vy>=0){g.catY=p.y-22;g.vy=0;g.grounded=true;}}
+        for(const p of g.platforms){if(PLAYER_X+24>p.x&&PLAYER_X-24<p.x+p.w&&g.catY+22>=p.y&&g.catY+22<=p.y+18&&g.vy>=0){g.catY=p.y-22;g.vy=0;g.grounded=true;}}
         if(g.catY>H+30){g.over=true;g.running=false;setOver(true);}
       }
       ctx.clearRect(0,0,W,H);drawCity(ctx,g.distance);
       g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#343431';for(let x=p.x+18;x<p.x+p.w-12;x+=42)ctx.fillRect(x,p.y+22,25,30);});
       g.treats.forEach(t=>{ctx.fillStyle='#77746c';ctx.beginPath();ctx.ellipse(t.x,t.y,11,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();});
-      drawCat(ctx,190,g.catY,g.weight,!g.grounded);
-      if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 20px "Roboto Mono"';ctx.fillText(g.frame>0?'ПАУЗА — НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ':'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',W/2,H/2-2);ctx.font='14px "Roboto Mono"';ctx.fillText('ПРОБЕЛ / ↑ ИЛИ КАСАНИЕ — ПРЫЖОК',W/2,H/2+28);}
+      drawCat(ctx,PLAYER_X,g.catY,g.weight,!g.grounded);
+      if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 17px "Roboto Mono"';ctx.fillText(g.frame>0?'ПАУЗА — НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ':'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',W/2,H/2-2);ctx.font='14px "Roboto Mono"';ctx.fillText('КАСАНИЕ ЭКРАНА — ПРЫЖОК',W/2,H/2+28);}
       if(g.over){ctx.fillStyle='rgba(245,242,233,.86)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.font='500 30px "PT Sans"';ctx.fillText('УПС! КОТ УПАЛ',W/2,H/2-8);ctx.font='14px "Roboto Mono"';ctx.fillText('НАЖМИТЕ, ЧТОБЫ ИГРАТЬ СНОВА',W/2,H/2+28);}
       raf=requestAnimationFrame(loop);
     };
