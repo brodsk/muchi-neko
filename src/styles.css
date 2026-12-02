@@ -2,3 +2,27 @@
 @media(max-width:760px){.page{padding:28px 16px 20px}.top{gap:20px;margin-bottom:22px}.brand-jp{font-size:42px}.brand-sub{font-size:9px}.jp-line{font-size:12px;margin:18px 0}.concept{min-width:0;padding-top:4px}.concept .eyebrow{font-size:9px}.concept p{font-size:10px;margin:9px 0;white-space:nowrap}.device{border-width:4px;border-radius:34px;padding:8px 9px 6px}.device:before{top:72px;width:10px;height:58px}.screen-top{height:65px;border-radius:25px 25px 0 0;padding:8px 14px 0}.meter{width:112px;height:12px;margin:5px 0 3px}.screen-top .eyebrow{font-size:8px}.screen-top b{font-size:9px}.screen-actions{gap:12px}.screen-actions button svg{width:18px}.score svg{width:15px}.score b{font-size:9px}.screen-bottom{height:20px;border-radius:0 0 23px 23px;padding:4px 14px 0;font-size:7px}.systems{grid-template-columns:1fr 1.1fr;margin:26px 0 20px;padding-bottom:18px;row-gap:20px}.system-block{padding:0 12px}.system-block:first-child{padding-left:0}.system-block:nth-child(2){border-right:0}.system-block.items{grid-column:1/-1;border-top:1px solid #d6d2c8;padding:15px 0 0}.system-block .eyebrow{font-size:9px}.system-icons svg{width:34px;height:34px}.state-row svg{width:38px;height:38px}.state-row .fat svg{width:46px;height:46px}.state-row>b{font-size:12px}.item-row{justify-content:flex-start;gap:38px}.item-row svg{width:36px;height:36px}.can{width:38px;height:30px}.lower{grid-template-columns:1fr;gap:18px}.weight-guide{border-right:0;border-bottom:1px solid #d6d2c8;padding:0 0 18px}.gauge-row{margin-top:18px}.gauge-row i{width:66px;height:14px}.notes .eyebrow{font-size:9px}.pills{gap:6px;margin-bottom:16px}.pills span{padding:4px 10px;font-size:9px}.palette i{width:28px;height:28px}footer{font-size:8px;gap:8px;flex-wrap:wrap}footer>span:nth-child(2){display:none}.footer-controls{margin-left:auto}}
 @media(max-width:390px){.top{display:block}.concept{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}.concept p{font-size:9px}.brand-jp{font-size:38px}.screen-actions{gap:7px}.meter{width:90px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Полноэкранный вертикальный игровой режим */
+html,body,#root{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{overscroll-behavior:none}
+.page{position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:#e7e4da}
+.top,.systems,.lower,footer,.screen-bottom{display:none!important}
+.device{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;margin:0;box-shadow:none;background:#e7e4da;overflow:hidden}
+.device:before{display:none}
+.device canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:fill;touch-action:manipulation;cursor:pointer}
+.screen-top{position:absolute;z-index:3;top:env(safe-area-inset-top,0px);left:0;right:0;height:auto;min-height:84px;padding:18px 22px 12px;background:linear-gradient(180deg,rgba(245,242,233,.96),rgba(245,242,233,.72));border-radius:0;align-items:center}
+.screen-top>div:first-child{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;align-items:center;gap:10px;width:min(72%,360px)}
+.screen-top .eyebrow{font-size:9px;white-space:nowrap;letter-spacing:.1em}
+.meter{width:100%;margin:0;height:13px}
+.screen-top b{font-size:10px;white-space:nowrap}
+.screen-actions{gap:16px}
+.score{gap:5px}
+.score b{font:11px "Roboto Mono"}
+.screen-actions button{width:38px;height:38px;border:1px solid #aaa69b;border-radius:50%;display:grid;place-items:center;background:rgba(245,242,233,.8)}
+.screen-actions button svg{width:18px;height:18px}
+@media (orientation:landscape) and (max-height:520px){
+ .screen-top{min-height:60px;padding:8px 18px}
+ .screen-top>div:first-child{width:60%}
+}
+@media(prefers-reduced-motion:reduce){.device canvas{scroll-behavior:auto}}
