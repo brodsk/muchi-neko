@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Cat, Cookie } from 'lucide-react';
+import { Pause, Play, RotateCcw, Cat, Cookie, Heart } from 'lucide-react';
 
 type Platform = { x:number; w:number; y:number };
 type Treat = { x:number; y:number; taken:boolean };
-type GameState = { running:boolean; over:boolean; weight:number; score:number; distance:number; catY:number; vy:number; grounded:boolean; platforms:Platform[]; treats:Treat[]; frame:number };
+type GameState = { running:boolean; over:boolean; lives:number; weight:number; score:number; distance:number; catY:number; vy:number; grounded:boolean; platforms:Platform[]; treats:Treat[]; frame:number };
 
 const W=460, H=900, FLOOR=760, PLAYER_X=110;
-const initial=():GameState=>({running:false,over:false,weight:0,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:270,y:FLOOR},{x:350,w:210,y:680},{x:640,w:240,y:FLOOR}],treats:[{x:205,y:675,taken:false},{x:430,y:590,taken:false},{x:730,y:675,taken:false}],frame:0});
+const initial=():GameState=>({running:false,over:false,lives:9,weight:0,score:0,distance:0,catY:FLOOR-62,vy:0,grounded:true,platforms:[{x:0,w:270,y:FLOOR},{x:350,w:210,y:680},{x:640,w:240,y:FLOOR}],treats:[{x:205,y:675,taken:false},{x:430,y:590,taken:false},{x:730,y:675,taken:false}],frame:0});
 
 function drawCat(ctx:CanvasRenderingContext2D,x:number,y:number,weight:number,air:boolean) {
   const fat=Math.max(0,Math.min(1,weight/100));
@@ -143,9 +143,9 @@ function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
-  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);
+  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[lives,setLives]=useState(9),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);
   const lastTap=useRef(0);
-  const jump=useCallback((big=false)=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(0);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(9.2-(g.weight/100)*2.1)*(big?1.55:1);g.grounded=false;}else if(g.running&&big&&!g.grounded){g.vy=Math.min(g.vy,-12.8);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
+  const jump=useCallback((big=false)=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(0);setScore(0);setLives(9);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(9.2-(g.weight/100)*2.1)*(big?1.55:1);g.grounded=false;}else if(g.running&&big&&!g.grounded){g.vy=Math.min(g.vy,-12.8);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
@@ -165,7 +165,15 @@ function App(){
         g.treats=g.treats.filter(t=>t.x>-40&&!t.taken);
         g.vy+=.38*dt;g.catY+=g.vy*dt;g.grounded=false;
         for(const p of g.platforms){if(PLAYER_X+24>p.x&&PLAYER_X-24<p.x+p.w&&g.catY+22>=p.y&&g.catY+22<=p.y+18&&g.vy>=0){g.catY=p.y-22;g.vy=0;g.grounded=true;}}
-        if(g.catY>H+30){g.over=true;g.running=false;setOver(true);}
+        if(g.catY>H+30){
+          g.lives=Math.max(0,g.lives-1);setLives(g.lives);
+          if(g.lives===0){g.over=true;g.running=false;setOver(true);}
+          else{
+            const safe= g.platforms.find(p=>p.x<PLAYER_X+50&&p.x+p.w>PLAYER_X-50);
+            if(!safe){g.platforms.unshift({x:PLAYER_X-90,w:220,y:FLOOR});}
+            g.catY=(safe?safe.y:FLOOR)-62;g.vy=0;g.grounded=true;
+          }
+        }
       }
       ctx.clearRect(0,0,W,H);drawCity(ctx,g.distance);
       g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#292927';ctx.fillRect(p.x+5,p.y+9,p.w-10,3);for(let x=p.x+18;x<p.x+p.w-12;x+=42){ctx.fillStyle='#3d3d38';ctx.fillRect(x,p.y+22,25,34);ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.strokeRect(x,p.y+22,25,34);}ctx.fillStyle='#55534c';ctx.fillRect(p.x,p.y,3,H-p.y);ctx.fillRect(p.x+p.w-3,p.y,3,H-p.y);});
@@ -178,10 +186,10 @@ function App(){
     raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
   },[]);
   const toggle=()=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){jump();return;}if(g.running){g.running=false;setPaused(true);}else{g.running=true;setPaused(false);}};
-  const reset=()=>{game.current=initial();setWeight(0);setScore(0);setOver(false);setPaused(true);setMenu(true);};
+  const reset=()=>{game.current=initial();setWeight(0);setScore(0);setLives(9);setOver(false);setPaused(true);setMenu(true);};
   return <main className="page">
     <header className="top"><div><div className="brand-jp">МУЧИ-НЭКО</div><div className="eyebrow brand-sub">КОТ И ПРИКЛЮЧЕНИЕ НА КРЫШАХ</div><p className="jp-line">Хочется есть. Но тогда не допрыгнешь.</p><span className="rule"/></div><div className="concept"><div className="eyebrow">ПРАВИЛА</div><p>• Чем больше ешь — тем тяжелее.</p><p>• Беги, прыгай и не падай.</p><p>• Найди баланс и продержись дольше.</p></div></header>
-    <section className="device"><div className="screen-top"><div><span className="eyebrow">ВЕС КОТА</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><button aria-label={paused?'Продолжить игру':'Поставить игру на паузу'} title={paused?'Продолжить':'Пауза'} onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
+    <section className="device"><div className="screen-top"><div><span className="eyebrow">ВЕС КОТА</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><span className="lives" aria-label={`Жизни: ${lives}`}><Heart size={17} fill="currentColor"/><b>{lives}</b></span><button aria-label={paused?'Продолжить игру':'Поставить игру на паузу'} title={paused?'Продолжить':'Пауза'} onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
       <canvas ref={canvas} width={W} height={H} onPointerDown={()=>{if(menu)return;const now=performance.now();const big=now-lastTap.current<320;lastTap.current=now;const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump(big);}} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
       <div className="screen-bottom"><span>МУЧИ-НЭКО</span><span>КОТ НА КРЫШАХ · 001</span></div>{menu&&<div className="start-menu"><div className="menu-mark">むちねこ</div><div className="menu-cat">●</div><h1>КОТЕЙКА</h1><p>МАЛЕНЬКИЙ КОТ. БОЛЬШОЙ ГОРОД.</p><button onClick={()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){void root.requestFullscreen().catch(()=>{});}const orientation=screen.orientation as ScreenOrientation & {lock?:(value:string)=>Promise<void>};if(orientation.lock){void orientation.lock("portrait").catch(()=>{});}jump();}}>ИГРАТЬ <span>→</span></button><small>ПРЫГАЙ ПО КРЫШАМ · СОБИРАЙ УГОЩЕНИЯ</small></div>}
     </section>
