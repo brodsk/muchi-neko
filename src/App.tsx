@@ -72,7 +72,8 @@ function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
-  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);\n  const lastTap=useRef(0);
+  const [weight,setWeight]=useState(0),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false),[menu,setMenu]=useState(true);
+  const lastTap=useRef(0);
   const jump=useCallback((big=false)=>{const g=game.current;if(menu){setMenu(false);g.running=true;setPaused(false);return;}if(g.over){const fresh=initial();fresh.running=true;game.current=fresh;setWeight(0);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(9.2-(g.weight/100)*2.1)*(big?1.55:1);g.grounded=false;}else if(g.running&&big&&!g.grounded){g.vy=Math.min(g.vy,-12.8);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[menu]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
