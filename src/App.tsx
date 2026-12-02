@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Cat, Cookie, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, RotateCcw, Cat, Cookie } from 'lucide-react';
 
 type Platform = { x:number; w:number; y:number };
 type Treat = { x:number; y:number; taken:boolean };
@@ -46,7 +46,7 @@ function drawCity(ctx:CanvasRenderingContext2D, offset:number) {
 function App(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const game=useRef<GameState>(initial());
-  const [weight,setWeight]=useState(42),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[over,setOver]=useState(false),[sound,setSound]=useState(false);
+  const [weight,setWeight]=useState(42),[score,setScore]=useState(0),[paused,setPaused]=useState(true),[,setOver]=useState(false);
   const jump=useCallback(()=>{const g=game.current;if(g.over){game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(false);return;} if(g.running&&g.grounded){g.vy=-(8.8-(g.weight/100)*2.1);g.grounded=false;}else if(!g.running){g.running=true;setPaused(false);}},[]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='Escape'){game.current.running=false;setPaused(true);}};
@@ -93,7 +93,7 @@ function App(){
       <div className="system-block items"><div className="eyebrow">ITEMS</div><div className="item-row"><div><Cookie/><small>カリカリ</small></div><div><span className="can">猫</span><small>ねこ缶</small></div></div></div>
     </section>
     <section className="lower"><div className="weight-guide"><div className="eyebrow">WEIGHT GAUGE</div><div className="gauge-row"><div><i/><small>0%</small></div><b>→</b><div><i className="half"/><small>50%</small></div><b>→</b><div><i className="full"/><small>100%</small></div></div></div><div className="notes"><div className="eyebrow">KEYWORDS</div><div className="pills"><span>肥満</span><span>ジャンプ</span><span>横スクロール</span><span>シンプル</span><span>Bauhaus</span></div><div className="eyebrow palette-title">COLOR PALETTE</div><div className="palette">{['#171717','#393936','#777873','#c5c1b6','#e7e4da','#f5f2e9'].map(c=><i key={c} style={{background:c}}/>)}</div></div></section>
-    <footer><span>MUCHI NEKO / むちねこ</span><span>食べて、跳んで、また明日。</span><span className="footer-controls"><button onClick={reset}><RotateCcw size={14}/> RESET</button><button onClick={()=>setSound(!sound)}>{sound?<Volume2 size={14}/>:<VolumeX size={14}/>} SOUND</button></span></footer>
+    <footer><span>MUCHI NEKO / むちねこ</span><span>食べて、跳んで、また明日。</span><span className="footer-controls"><button onClick={reset}><RotateCcw size={14}/> RESET</button></span></footer>
   </main>;
 }
 export default App;
