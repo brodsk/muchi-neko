@@ -73,8 +73,8 @@ function App(){
       g.platforms.forEach(p=>{ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,p.w,H-p.y);ctx.fillStyle='#d5d1c7';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#343431';for(let x=p.x+18;x<p.x+p.w-12;x+=42)ctx.fillRect(x,p.y+22,25,30);});
       g.treats.forEach(t=>{ctx.fillStyle='#77746c';ctx.beginPath();ctx.ellipse(t.x,t.y,11,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();});
       drawCat(ctx,190,g.catY,g.weight,!g.grounded);
-      if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 18px "DM Mono"';ctx.fillText('TAP TO START / SPACE TO JUMP',W/2,H/2+7);}
-      if(g.over){ctx.fillStyle='rgba(245,242,233,.86)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.font='500 28px "Zen Kaku Gothic New"';ctx.fillText('おつかれさま。',W/2,H/2-8);ctx.font='14px "DM Mono"';ctx.fillText('TAP TO TRY AGAIN',W/2,H/2+28);}
+      if(!g.running&&!g.over){ctx.fillStyle='rgba(245,242,233,.76)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1a1a';ctx.textAlign='center';ctx.font='500 20px "Roboto Mono"';ctx.fillText(g.frame>0?'ПАУЗА — НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ':'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',W/2,H/2-2);ctx.font='14px "Roboto Mono"';ctx.fillText('ПРОБЕЛ / ↑ ИЛИ КАСАНИЕ — ПРЫЖОК',W/2,H/2+28);}
+      if(g.over){ctx.fillStyle='rgba(245,242,233,.86)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.font='500 30px "PT Sans"';ctx.fillText('УПС! КОТ УПАЛ',W/2,H/2-8);ctx.font='14px "Roboto Mono"';ctx.fillText('НАЖМИТЕ, ЧТОБЫ ИГРАТЬ СНОВА',W/2,H/2+28);}
       raf=requestAnimationFrame(loop);
     };
     raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
@@ -82,18 +82,18 @@ function App(){
   const toggle=()=>{const g=game.current;if(g.over){jump();return;}if(g.running){g.running=false;setPaused(true);}else{g.running=true;setPaused(false);}};
   const reset=()=>{game.current=initial();setWeight(42);setScore(0);setOver(false);setPaused(true);};
   return <main className="page">
-    <header className="top"><div><div className="brand-jp">むちねこ</div><div className="eyebrow brand-sub">CONCEPT DESIGN</div><p className="jp-line">食べたい。でも、飛べなくなる。</p><span className="rule"/></div><div className="concept"><div className="eyebrow">CONCEPT</div><p>• 食べるほど、重くなる。</p><p>• 走る、跳ぶ、落ちる。</p><p>• むちむちでも、ゴールをめざす。</p></div></header>
-    <section className="device"><div className="screen-top"><div><span className="eyebrow">WEIGHT</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><button aria-label="Pause or resume" onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
-      <canvas ref={canvas} width={W} height={H} onPointerDown={jump} aria-label="Muchi Neko rooftop platform game. Tap to jump."/>
-      <div className="screen-bottom"><span>むちねこ</span><span>ROOFTOP RUNNER · 001</span></div>
+    <header className="top"><div><div className="brand-jp">МУЧИ-НЭКО</div><div className="eyebrow brand-sub">КОТ И ПРИКЛЮЧЕНИЕ НА КРЫШАХ</div><p className="jp-line">Хочется есть. Но тогда не допрыгнешь.</p><span className="rule"/></div><div className="concept"><div className="eyebrow">ПРАВИЛА</div><p>• Чем больше ешь — тем тяжелее.</p><p>• Беги, прыгай и не падай.</p><p>• Найди баланс и продержись дольше.</p></div></header>
+    <section className="device"><div className="screen-top"><div><span className="eyebrow">ВЕС КОТА</span><div className="meter"><i style={{width:weight+'%'}}/></div><b>{weight}%</b></div><div className="screen-actions"><span className="score"><Cat size={20}/><b>× {score/10}</b></span><button aria-label={paused?'Продолжить игру':'Поставить игру на паузу'} title={paused?'Продолжить':'Пауза'} onClick={toggle}>{paused?<Play/>:<Pause/>}</button></div></div>
+      <canvas ref={canvas} width={W} height={H} onPointerDown={jump} aria-label="Игра Мучи-нэко: прыгайте по крышам, собирайте еду и следите за весом кота."/>
+      <div className="screen-bottom"><span>МУЧИ-НЭКО</span><span>КОТ НА КРЫШАХ · 001</span></div>
     </section>
     <section className="systems">
-      <div className="system-block"><div className="eyebrow">SYSTEM</div><div className="system-icons"><div><span className="mini-cat run"><Cat/></span><small>走る</small></div><div><span className="mini-cat jump"><Cat/></span><small>跳ぶ</small></div><div><span className="mini-cat fall"><Cat/></span><small>落ちる</small></div></div></div>
-      <div className="system-block states"><div className="eyebrow">CAT STATE</div><div className="state-row"><div><Cat/><small>軽い</small></div><b>→</b><div><Cat/><small>ふつう</small></div><b>→</b><div className="fat"><Cat/><small>重い</small></div></div></div>
-      <div className="system-block items"><div className="eyebrow">ITEMS</div><div className="item-row"><div><Cookie/><small>カリカリ</small></div><div><span className="can">猫</span><small>ねこ缶</small></div></div></div>
+      <div className="system-block"><div className="eyebrow">ДЕЙСТВИЯ</div><div className="system-icons"><div><span className="mini-cat run"><Cat/></span><small>БЕГ</small></div><div><span className="mini-cat jump"><Cat/></span><small>ПРЫЖОК</small></div><div><span className="mini-cat fall"><Cat/></span><small>ПАДЕНИЕ</small></div></div></div>
+      <div className="system-block states"><div className="eyebrow">СОСТОЯНИЕ КОТА</div><div className="state-row"><div><Cat/><small>ЛЁГКИЙ</small></div><b>→</b><div><Cat/><small>ОБЫЧНЫЙ</small></div><b>→</b><div className="fat"><Cat/><small>ТЯЖЁЛЫЙ</small></div></div></div>
+      <div className="system-block items"><div className="eyebrow">ЕДА</div><div className="item-row"><div><Cookie/><small>СУХОЙ КОРМ</small></div><div><span className="can">К</span><small>КОНСЕРВА</small></div></div></div>
     </section>
-    <section className="lower"><div className="weight-guide"><div className="eyebrow">WEIGHT GAUGE</div><div className="gauge-row"><div><i/><small>0%</small></div><b>→</b><div><i className="half"/><small>50%</small></div><b>→</b><div><i className="full"/><small>100%</small></div></div></div><div className="notes"><div className="eyebrow">KEYWORDS</div><div className="pills"><span>肥満</span><span>ジャンプ</span><span>横スクロール</span><span>シンプル</span><span>Bauhaus</span></div><div className="eyebrow palette-title">COLOR PALETTE</div><div className="palette">{['#171717','#393936','#777873','#c5c1b6','#e7e4da','#f5f2e9'].map(c=><i key={c} style={{background:c}}/>)}</div></div></section>
-    <footer><span>MUCHI NEKO / むちねこ</span><span>食べて、跳んで、また明日。</span><span className="footer-controls"><button onClick={reset}><RotateCcw size={14}/> RESET</button></span></footer>
+    <section className="lower"><div className="weight-guide"><div className="eyebrow">ШКАЛА ВЕСА</div><div className="gauge-row"><div><i/><small>0%</small></div><b>→</b><div><i className="half"/><small>50%</small></div><b>→</b><div><i className="full"/><small>100%</small></div></div></div><div className="notes"><div className="eyebrow">ОСОБЕННОСТИ</div><div className="pills"><span>ВЕС</span><span>ПРЫЖКИ</span><span>ПЛАТФОРМЕР</span><span>МИНИМАЛИЗМ</span><span>ЯПОНСКИЙ СТИЛЬ</span></div><div className="eyebrow palette-title">ЦВЕТОВАЯ ПАЛИТРА</div><div className="palette">{['#171717','#393936','#777873','#c5c1b6','#e7e4da','#f5f2e9'].map(c=><i key={c} style={{background:c}}/>)}</div></div></section>
+    <footer><span>МУЧИ-НЭКО</span><span>ПОЕШЬ — И СНОВА В ПУТЬ.</span><span className="footer-controls"><button onClick={reset}><RotateCcw size={14}/> ЗАНОВО</button></span></footer>
   </main>;
 }
 export default App;
